@@ -1,93 +1,51 @@
 package studentmanagement;
 
-import java.util.ArrayList;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.*;
 
-public class StudentManager {
+public final class StudentManager {
+    private final StudentFileHandler storage;
+    private Map<Integer, Student> students;
 
-    // ArrayList to store students
-    private ArrayList<Student> students = new ArrayList<>();
-
-
-    // 1. ADD STUDENT
-    public void addStudent(Student student) {
-
-        // Check duplicate ID
-        for (Student s : students) {
-            if (s.getId() == student.getId()) {
-                System.out.println("Student ID already exists!");
-                return;
-            }
-        }
-
-        students.add(student);
-        System.out.println("Student added successfully!");
+    public StudentManager(Path dataFile) throws IOException {
+        storage = new StudentFileHandler(dataFile);
+        students = storage.load();
     }
 
+    public int count() { return students.size(); }
 
-    // 2. VIEW ALL STUDENTS
-    public void viewStudents() {
+    public Student searchStudent(int id) { return students.get(id); }
 
-        if (students.isEmpty()) {
-            System.out.println("No students found.");
-            return;
-        }
-
-        System.out.println("\n===== STUDENT LIST =====");
-
-        for (Student student : students) {
-            System.out.println(student);
-        }
+    public Collection<Student> getAllStudents() {
+        return Collections.unmodifiableCollection(new ArrayList<>(students.values()));
     }
 
-
-    // 3. SEARCH STUDENT
-    public Student searchStudent(int id) {
-
-        for (Student student : students) {
-
-            if (student.getId() == id) {
-                return student;
-            }
-        }
-
-        return null;
+    public boolean addStudent(Student student) throws IOException {
+        if (students.containsKey(student.getId())) return false;
+        Map<Integer, Student> updated = new TreeMap<>(students);
+        updated.put(student.getId(), student);
+        storage.save(updated.values());
+        students = updated;
+        return true;
     }
 
-
-    // 4. UPDATE STUDENT
-    public void updateStudent(int id, String name, int age, String course) {
-
-        Student student = searchStudent(id);
-
-        if (student != null) {
-
-            student.setName(name);
-            student.setAge(age);
-            student.setCourse(course);
-
-            System.out.println("Student updated successfully!");
-
-        } else {
-
-            System.out.println("Student not found!");
-        }
+    public boolean updateStudent(int id, String name, int age, String course) throws IOException {
+        if (!students.containsKey(id)) return false;
+        Student replacement = new Student(id, name, age, course);
+        Map<Integer, Student> updated = new TreeMap<>(students);
+        updated.put(id, replacement);
+        storage.save(updated.values());
+        students = updated;
+        return true;
     }
 
-
-    // 5. DELETE STUDENT
-    public void deleteStudent(int id) {
-
-        Student student = searchStudent(id);
-
-        if (student != null) {
-
-            students.remove(student);
-
-            System.out.println("Student deleted successfully!");
-
-        } else {
-
-            System.out.println("Student not found!");
-        }
+    public boolean deleteStudent(int id) throws IOException {
+        if (!students.containsKey(id)) return false;
+        Map<Integer, Student> updated = new TreeMap<>(students);
+        updated.remove(id);
+        storage.save(updated.values());
+        students = updated;
+        return true;
     }
 }

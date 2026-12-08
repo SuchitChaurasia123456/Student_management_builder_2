@@ -1,60 +1,38 @@
 package studentmanagement;
 
-public class Student {
+public final class Student {
+    private final int id;
+    private final String name;
+    private final int age;
+    private final String course;
 
-    private int id;
-    private String name;
-    private int age;
-    private String course;
-
-    // Constructor
     public Student(int id, String name, int age, String course) {
+        if (id <= 0) throw new IllegalArgumentException("Student ID must be positive.");
+        if (age < 5 || age > 100) throw new IllegalArgumentException("Age must be between 5 and 100.");
         this.id = id;
-        this.name = name;
+        this.name = validateText(name, "Name");
         this.age = age;
-        this.course = course;
+        this.course = validateText(course, "Course");
     }
 
-    // Getter for ID
-    public int getId() {
-        return id;
+    private static String validateText(String value, String label) {
+        if (value == null || value.trim().isEmpty())
+            throw new IllegalArgumentException(label + " cannot be empty.");
+        String cleaned = value.trim();
+        if (cleaned.contains("|") || cleaned.contains("\n") || cleaned.contains("\r"))
+            throw new IllegalArgumentException(label + " cannot contain | or line breaks.");
+        if (cleaned.length() > 100)
+            throw new IllegalArgumentException(label + " must be 100 characters or fewer.");
+        return cleaned;
     }
 
-    // Getter for Name
-    public String getName() {
-        return name;
-    }
-
-    // Setter for Name
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    // Getter for Age
-    public int getAge() {
-        return age;
-    }
-
-    // Setter for Age
-    public void setAge(int age) {
-        this.age = age;
-    }
-
-    // Getter for Course
-    public String getCourse() {
-        return course;
-    }
-
-    // Setter for Course
-    public void setCourse(String course) {
-        this.course = course;
-    }
+    public int getId() { return id; }
+    public String getName() { return name; }
+    public int getAge() { return age; }
+    public String getCourse() { return course; }
 
     @Override
     public String toString() {
-        return "Student ID: " + id +
-                " | Name: " + name +
-                " | Age: " + age +
-                " | Course: " + course;
+        return "ID: " + id + " | Name: " + name + " | Age: " + age + " | Course: " + course;
     }
 }
